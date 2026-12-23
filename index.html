@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Thinknyx - Flask GCP Demo</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1f2937;
+        }
+
+        .hostname {
+            color: #2563eb;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .connected {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h1>Thinknyx GCP Flask Demo</h1>
+
+        <p>Application Server:</p>
+
+        <div class="hostname">
+            {{ hostname }}
+        </div>
+
+        <hr>
+
+        <h3>Database Status</h3>
+
+        {% if database_available %}
+            <p class="connected">
+                PostgreSQL Database Connected
+            </p>
+        {% else %}
+            <p class="unavailable">
+                Database is not available
+            </p>
+            <p>
+                The application is running, but it cannot currently
+                connect to PostgreSQL.
+            </p>
+        {% endif %}
+    </div>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="card {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <div class="card">
+        <h2>Add New Record</h2>
+
+        <form method="POST">
+
+            <label>Name</label>
+
+            <input
+                type="text"
+                name="name"
+                maxlength="100"
+                required
+                placeholder="Enter name"
+            >
+
+            <label>Message</label>
+
+            <textarea
+                name="message"
+                required
+                placeholder="Enter message"
+                rows="3"
+            ></textarea>
+
+            <button
+                type="submit"
+                {% if not database_available %}disabled{% endif %}
+            >
+                Add Record
+            </button>
+
+        </form>
+    </div>
+
+
+    <div class="card">
+        <h2>Database Records</h2>
+
+        {% if database_available %}
+
+            {% if records %}
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Message</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>{{ record[0] }}</td>
+                                <td>{{ record[1] }}</td>
+                                <td>{{ record[2] }}</td>
+                                <td>{{ record[3] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+
+                <p>No records available. Add your first record.</p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>Records cannot be retrieved because the database is unavailable.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
